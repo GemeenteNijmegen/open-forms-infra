@@ -1,2 +1,4 @@
 # open-forms-infra
-CDK repository with open forms development only infrastructure
+
+Development-infrastructuur voor Open Formulieren van Gemeente Nijmegen.
+Eén pipeline deployt vanaf main alleen naar het AWS development-account; de repo is niet bedoeld voor andere omgevingen.
