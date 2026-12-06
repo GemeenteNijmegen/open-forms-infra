@@ -2,6 +2,14 @@ export class Statics {
   static readonly projectName = 'open-forms-infra';
   static readonly projectRepo = 'GemeenteNijmegen/open-forms-infra';
 
+  // MARK: SSM Parameters
+  // Managed in the dns-management project
+  static readonly ssmAccountHostedZonePath = '/gemeente-nijmegen/account/hostedzone';
+  static readonly ssmAccountHostedZoneId = '/gemeente-nijmegen/account/hostedzone/id';
+  static readonly ssmAccountHostedZoneName = '/gemeente-nijmegen/account/hostedzone/name';
+
+  static readonly ssmWildcardCertificateArn = `/${Statics.projectName}/wildcard-certificate/arn`;
+
   // MARK: Environments
   static readonly gnBuildEnvironment = {
     account: '836443378780',
