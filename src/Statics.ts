@@ -8,6 +8,9 @@ export class Statics {
   static readonly ssmAccountHostedZoneId = '/gemeente-nijmegen/account/hostedzone/id';
   static readonly ssmAccountHostedZoneName = '/gemeente-nijmegen/account/hostedzone/name';
 
+  /**
+   * Stored in us-east-1, read with RemoteParameters from stacks in other regions.
+   */
   static readonly ssmWildcardCertificateArn = `/${Statics.projectName}/wildcard-certificate/arn`;
 
   static readonly _ssmDatabaseCredentials = `/${Statics.projectName}/internal/database/credentials`;
