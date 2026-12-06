@@ -1,7 +1,8 @@
 import { RemoteParameters } from '@gemeentenijmegen/cross-region-parameters';
-import { Stack, StackProps, aws_ssm as SSM } from 'aws-cdk-lib';
+import { Stack, StackProps } from 'aws-cdk-lib';
 import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
 import { HostedZone } from 'aws-cdk-lib/aws-route53';
+import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 import { Statics } from './Statics';
 
@@ -37,7 +38,7 @@ export class CloudFrontCertificateStack extends Stack {
       validation: CertificateValidation.fromDns(),
     });
 
-    new SSM.StringParameter(this, 'certificate-arn', {
+    new StringParameter(this, 'certificate-arn', {
       stringValue: certificate.certificateArn,
       parameterName: Statics.ssmWildcardCertificateArn,
       description: 'ARN of the wildcard certificate for CloudFront',

@@ -7,7 +7,7 @@ export interface RedisInstanceProps {
 }
 
 /**
- * Single node Redis shared by all Open Forms instances. Each instance uses its own logical databases (16 available).
+ * Single node Redis shared by all Open Forms services. Each service uses its own logical databases (16 available).
  */
 export class RedisInstance extends Construct {
 
@@ -18,6 +18,7 @@ export class RedisInstance extends Construct {
 
     const redisSecurityGroup = new SecurityGroup(this, 'redis-security-group', {
       vpc: props.vpc,
+      description: 'Shared Redis of the Open Forms services',
       allowAllOutbound: true,
     });
 

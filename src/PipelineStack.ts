@@ -4,7 +4,7 @@ import { Aspects, CfnParameter, Stack, StackProps, Tags, pipelines } from 'aws-c
 import { BuildSpec } from 'aws-cdk-lib/aws-codebuild';
 import { PipelineType } from 'aws-cdk-lib/aws-codepipeline';
 import { Construct } from 'constructs';
-import { Configurable } from './Configuration';
+import { Configurable } from './configuration/ConfigurationInterfaces';
 import { OpenFormsInfraStage } from './OpenFormsInfraStage';
 import { ParameterStage } from './ParameterStage';
 import { Statics } from './Statics';

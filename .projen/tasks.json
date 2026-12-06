@@ -70,7 +70,51 @@
     },
     "bundle": {
       "name": "bundle",
-      "description": "Prepare assets"
+      "description": "Prepare assets",
+      "steps": [
+        {
+          "spawn": "bundle:custom-resources/additional-database/databaseCustomResource.lambda"
+        }
+      ]
+    },
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda": {
+      "name": "bundle:custom-resources/additional-database/databaseCustomResource.lambda",
+      "description": "Create a JavaScript bundle from src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/custom-resources/additional-database/databaseCustomResource.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*"
+          ]
+        }
+      ]
+    },
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch": {
+      "name": "bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch",
+      "description": "Continuously update the JavaScript bundle from src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/custom-resources/additional-database/databaseCustomResource.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*",
+            "--watch"
+          ]
+        }
+      ]
     },
     "cfn-lint": {
       "name": "cfn-lint",
@@ -404,7 +448,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type"
+            "--filter=esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@aws-lambda-powertools/logger,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type,@gemeentenijmegen/utils,@types/aws-lambda,@types/pg,pg"
           ]
         },
         {
@@ -431,11 +475,16 @@
             "ts-jest",
             "ts-node",
             "typescript",
+            "@aws-lambda-powertools/logger",
             "@gemeentenijmegen/aws-constructs",
             "@gemeentenijmegen/cross-region-parameters",
             "@gemeentenijmegen/projen-project-type",
+            "@gemeentenijmegen/utils",
+            "@types/aws-lambda",
+            "@types/pg",
             "aws-cdk-lib",
-            "constructs"
+            "constructs",
+            "pg"
           ]
         },
         {

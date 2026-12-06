@@ -3,8 +3,13 @@ import { javascript } from 'projen';
 const project = new GemeenteNijmegenCdkApp({
   cdkVersion: '2.189.1',
   deps: [
+    '@aws-lambda-powertools/logger',
     '@gemeentenijmegen/projen-project-type',
     '@gemeentenijmegen/cross-region-parameters',
+    '@gemeentenijmegen/utils',
+    '@types/aws-lambda',
+    '@types/pg',
+    'pg',
   ],
   name: 'open-forms-infra',
   packageManager: javascript.NodePackageManager.NPM,

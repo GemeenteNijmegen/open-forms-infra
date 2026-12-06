@@ -60,6 +60,7 @@ junit.xml
 /cdk.out/
 .cdk.staging/
 .parcel-cache/
+!/src/custom-resources/additional-database/databaseCustomResource-function.ts
 !/.github/workflows/emergency.yml
 !/.nvmrc
 !/.projenrc.ts

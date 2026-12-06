@@ -1,6 +1,6 @@
 import { Duration, Tags } from 'aws-cdk-lib';
 import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
-import { IVpc, SubnetType } from 'aws-cdk-lib/aws-ec2';
+import { IVpc, SecurityGroup, SubnetType } from 'aws-cdk-lib/aws-ec2';
 import { ApplicationListener, ApplicationLoadBalancer, ApplicationProtocol, ListenerAction, SslPolicy } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import { ARecord, IHostedZone, PrivateHostedZone, RecordTarget } from 'aws-cdk-lib/aws-route53';
 import { LoadBalancerTarget } from 'aws-cdk-lib/aws-route53-targets';
@@ -39,13 +39,20 @@ export class ServiceLoadBalancer extends Construct {
       validation: CertificateValidation.fromDns(props.publicHostedZone),
     });
 
+    // Own security group for a readable description in the console; like the default one, outbound only to registered targets.
+    const securityGroup = new SecurityGroup(this, 'alb-security-group', {
+      vpc: props.vpc,
+      description: 'Internal load balancer of the Open Forms services',
+      allowAllOutbound: false,
+    });
     this.alb = new ApplicationLoadBalancer(this, 'alb', {
       vpc: props.vpc,
       vpcSubnets: { subnetType: SubnetType.PRIVATE_WITH_EGRESS },
+      securityGroup,
     });
 
     /**
-     * Private zone for only alb.<hosted zone>, like Mijn Services; KCC puts this record in the public zone.
+     * Private zone for only alb.<hosted zone>: the internal name of the load balancer only resolves inside the VPC.
      * The certificate is still validated in the public zone.
      * Never give this zone the name of the public zone or of a parent domain: inside the VPC that hides all other records of the public zone.
      */
@@ -62,7 +69,7 @@ export class ServiceLoadBalancer extends Construct {
     this.listener = this.alb.addListener('listener', {
       port: 443,
       certificates: [certificate],
-      // Explicit TLS 1.2 and 1.3 policy, KCC uses the default policy of the listener.
+      // Explicit TLS 1.2 and 1.3 policy instead of the older default policy of the listener.
       sslPolicy: SslPolicy.RECOMMENDED_TLS,
       open: false,
       defaultAction: ListenerAction.fixedResponse(404, {

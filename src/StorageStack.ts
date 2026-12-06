@@ -4,13 +4,13 @@ import { SecurityGroup } from 'aws-cdk-lib/aws-ec2';
 import { FileSystem } from 'aws-cdk-lib/aws-efs';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
-import { Configurable } from './Configuration';
+import { Configurable } from './configuration/ConfigurationInterfaces';
 import { Statics } from './Statics';
 
 export interface StorageStackProps extends StackProps, Configurable { }
 
 /**
- * Shared encrypted EFS file system, like Mijn Services.
+ * Shared encrypted EFS file system.
  * Services import it from SSM and mount it through their own access point.
  */
 export class StorageStack extends Stack {
@@ -23,13 +23,14 @@ export class StorageStack extends Stack {
       description: 'Access to the shared EFS file system',
     });
 
-    // No AWS Backup plan, unlike Mijn Services: this environment only holds test data.
+    // No AWS Backup plan: this environment only holds test data.
     const fileSystem = new FileSystem(this, 'efs-filesystem', {
+      fileSystemName: 'open-forms-shared',
       encrypted: true,
       vpc,
       securityGroup: fileSystemSecurityGroup,
       /**
-       * Clients must mount with IAM through a mount target; Mijn Services allows anonymous access.
+       * Clients must mount with IAM through a mount target, anonymous access is not allowed.
        * Each task that mounts this file system needs ClientMount and ClientWrite on its task role (grantReadWrite), otherwise it does not start.
        */
       allowAnonymousAccess: false,

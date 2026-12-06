@@ -5,6 +5,8 @@
     "bump": "projen bump",
     "bump:releasable-commits": "projen bump:releasable-commits",
     "bundle": "projen bundle",
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda": "projen bundle:custom-resources/additional-database/databaseCustomResource.lambda",
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch": "projen bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch",
     "cfn-lint": "projen cfn-lint",
     "clobber": "projen clobber",
     "compile": "projen compile",
@@ -49,11 +51,16 @@
     "typescript": "~6.0.0"
   },
   "dependencies": {
+    "@aws-lambda-powertools/logger": "^2.37.0",
     "@gemeentenijmegen/aws-constructs": "^0.0.58",
     "@gemeentenijmegen/cross-region-parameters": "^0.0.11",
     "@gemeentenijmegen/projen-project-type": "^1.16.7",
+    "@gemeentenijmegen/utils": "^0.0.38",
+    "@types/aws-lambda": "^8.10.164",
+    "@types/pg": "^8.23.1",
     "aws-cdk-lib": "^2.189.1",
-    "constructs": "^10.5.1"
+    "constructs": "^10.5.1",
+    "pg": "^8.23.1"
   },
   "devEngines": {
     "packageManager": {

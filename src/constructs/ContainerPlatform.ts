@@ -14,7 +14,7 @@ export interface ContainerPlatformProps {
 }
 
 /**
- * Shared Fargate cluster, internal load balancer and Redis for the Open Forms instances.
+ * Shared Fargate cluster, internal load balancer and Redis for the Open Forms services.
  */
 export class ContainerPlatform extends Construct {
 

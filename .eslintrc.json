@@ -45,6 +45,7 @@
     "node_modules/",
     "*.generated.ts",
     "coverage",
+    "src/custom-resources/additional-database/databaseCustomResource-function.ts",
     "!.projenrc.ts",
     "!projenrc/**/*.ts"
   ],
@@ -158,6 +159,7 @@
         "devDependencies": [
           "**/test/**",
           "**/build-tools/**",
+          "src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
           ".projenrc.ts",
           "projenrc/**/*.ts"
         ],

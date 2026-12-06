@@ -28,7 +28,9 @@
     "target": "ES2022",
     "types": [
       "jest",
-      "node"
+      "node",
+      "aws-lambda",
+      "pg"
     ],
     "moduleResolution": "nodenext",
     "typeRoots": [
