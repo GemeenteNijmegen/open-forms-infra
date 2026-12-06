@@ -5,6 +5,8 @@
     "bump": "projen bump",
     "bump:releasable-commits": "projen bump:releasable-commits",
     "bundle": "projen bundle",
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda": "projen bundle:custom-resources/additional-database/databaseCustomResource.lambda",
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch": "projen bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch",
     "cfn-lint": "projen cfn-lint",
     "clobber": "projen clobber",
     "compile": "projen compile",

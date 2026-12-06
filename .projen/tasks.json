@@ -70,7 +70,51 @@
     },
     "bundle": {
       "name": "bundle",
-      "description": "Prepare assets"
+      "description": "Prepare assets",
+      "steps": [
+        {
+          "spawn": "bundle:custom-resources/additional-database/databaseCustomResource.lambda"
+        }
+      ]
+    },
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda": {
+      "name": "bundle:custom-resources/additional-database/databaseCustomResource.lambda",
+      "description": "Create a JavaScript bundle from src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/custom-resources/additional-database/databaseCustomResource.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*"
+          ]
+        }
+      ]
+    },
+    "bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch": {
+      "name": "bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch",
+      "description": "Continuously update the JavaScript bundle from src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/custom-resources/additional-database/databaseCustomResource.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*",
+            "--watch"
+          ]
+        }
+      ]
     },
     "cfn-lint": {
       "name": "cfn-lint",

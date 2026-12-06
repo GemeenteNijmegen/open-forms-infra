@@ -18,6 +18,7 @@
     "cdk.json",
     "LICENSE",
     "projenrc/tsconfig.json",
+    "src/custom-resources/additional-database/databaseCustomResource-function.ts",
     "test/tsconfig.json",
     "tsconfig.json"
   ],

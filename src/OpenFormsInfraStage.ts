@@ -26,7 +26,7 @@ export class OpenFormsInfraStage extends Stage {
       description: 'Wildcard certificate for CloudFront',
     });
 
-    new DatabaseStack(this, 'database', {
+    const databaseStack = new DatabaseStack(this, 'database', {
       env: props.configuration.deploymentEnvironment,
       configuration: props.configuration,
       description: 'Shared PostgreSQL instance',
@@ -38,10 +38,11 @@ export class OpenFormsInfraStage extends Stage {
       description: 'Shared EFS file system',
     });
 
-    new MainStack(this, 'stack', {
+    const mainStack = new MainStack(this, 'stack', {
       env: props.configuration.deploymentEnvironment,
       configuration: props.configuration,
-      description: 'Container platform: Fargate cluster, internal load balancer and Redis',
+      description: 'Container platform (Fargate cluster, internal load balancer, Redis) and Open Forms services',
     });
+    mainStack.addStackDependency(databaseStack, 'Open Forms services import the database through SSM');
   }
 }

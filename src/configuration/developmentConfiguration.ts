@@ -7,4 +7,7 @@ export const developmentConfiguration: Configuration = {
   environmentName: 'development',
   buildEnvironment: Statics.gnBuildEnvironment,
   deploymentEnvironment: Statics.gnOpenFormsDev,
+  openFormsServices: [
+    { id: 'stable' },
+  ],
 };
