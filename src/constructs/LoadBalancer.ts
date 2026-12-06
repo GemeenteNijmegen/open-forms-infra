@@ -1,6 +1,6 @@
 import { Duration, Tags } from 'aws-cdk-lib';
 import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
-import { IVpc, SubnetType } from 'aws-cdk-lib/aws-ec2';
+import { IVpc, SecurityGroup, SubnetType } from 'aws-cdk-lib/aws-ec2';
 import { ApplicationListener, ApplicationLoadBalancer, ApplicationProtocol, ListenerAction, SslPolicy } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import { ARecord, IHostedZone, PrivateHostedZone, RecordTarget } from 'aws-cdk-lib/aws-route53';
 import { LoadBalancerTarget } from 'aws-cdk-lib/aws-route53-targets';
@@ -39,9 +39,16 @@ export class ServiceLoadBalancer extends Construct {
       validation: CertificateValidation.fromDns(props.publicHostedZone),
     });
 
+    // Own security group for a readable description in the console; like the default one, outbound only to registered targets.
+    const securityGroup = new SecurityGroup(this, 'alb-security-group', {
+      vpc: props.vpc,
+      description: 'Internal load balancer of the Open Forms services',
+      allowAllOutbound: false,
+    });
     this.alb = new ApplicationLoadBalancer(this, 'alb', {
       vpc: props.vpc,
       vpcSubnets: { subnetType: SubnetType.PRIVATE_WITH_EGRESS },
+      securityGroup,
     });
 
     /**

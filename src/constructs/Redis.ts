@@ -18,6 +18,7 @@ export class RedisInstance extends Construct {
 
     const redisSecurityGroup = new SecurityGroup(this, 'redis-security-group', {
       vpc: props.vpc,
+      description: 'Shared Redis of the Open Forms services',
       allowAllOutbound: true,
     });
 

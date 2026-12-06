@@ -25,6 +25,7 @@ export class StorageStack extends Stack {
 
     // No AWS Backup plan: this environment only holds test data.
     const fileSystem = new FileSystem(this, 'efs-filesystem', {
+      fileSystemName: 'open-forms-shared',
       encrypted: true,
       vpc,
       securityGroup: fileSystemSecurityGroup,
