@@ -4,6 +4,7 @@ import { Construct } from 'constructs';
 import { CloudFrontCertificateStack } from './CloudFrontCertificateStack';
 import { Configurable } from './Configuration';
 import { DatabaseStack } from './DatabaseStack';
+import { MainStack } from './MainStack';
 import { Statics } from './Statics';
 
 export interface OpenFormsInfraStageProps extends StageProps, Configurable { }
@@ -28,6 +29,12 @@ export class OpenFormsInfraStage extends Stage {
       env: props.configuration.deploymentEnvironment,
       configuration: props.configuration,
       description: 'Shared PostgreSQL instance',
+    });
+
+    new MainStack(this, 'stack', {
+      env: props.configuration.deploymentEnvironment,
+      configuration: props.configuration,
+      description: 'Container platform: Fargate cluster, internal load balancer and Redis',
     });
   }
 }
