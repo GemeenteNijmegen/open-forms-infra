@@ -10,6 +10,8 @@ export class Statics {
 
   static readonly ssmWildcardCertificateArn = `/${Statics.projectName}/wildcard-certificate/arn`;
 
+  static readonly _ssmDatabaseCredentials = `/${Statics.projectName}/internal/database/credentials`;
+
   // MARK: Environments
   static readonly gnBuildEnvironment = {
     account: '836443378780',
