@@ -5,6 +5,7 @@ import { BuildSpec } from 'aws-cdk-lib/aws-codebuild';
 import { PipelineType } from 'aws-cdk-lib/aws-codepipeline';
 import { Construct } from 'constructs';
 import { Configurable } from './Configuration';
+import { OpenFormsInfraStage } from './OpenFormsInfraStage';
 import { Statics } from './Statics';
 
 export interface PipelineStackProps extends StackProps, Configurable { }
@@ -31,7 +32,11 @@ export class PipelineStack extends Stack {
       connectionArn: connectionArn.valueAsString,
     });
 
-    this.pipeline(source, props);
+    const pipeline = this.pipeline(source, props);
+    pipeline.addStage(new OpenFormsInfraStage(this, Statics.projectName, {
+      env: props.configuration.deploymentEnvironment,
+      configuration: props.configuration,
+    }));
   }
 
   pipeline(source: pipelines.CodePipelineSource, props: PipelineStackProps): pipelines.CodePipeline {
