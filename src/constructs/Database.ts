@@ -23,7 +23,7 @@ export class Database extends Construct {
       /**
        * Full version because cfn-lint rejects a major-only version; 17.9 is the latest 17 in aws-cdk-lib.
        * RDS applies newer minor versions automatically, update this value when that happens.
-       * Same major version as KCC and Mijn Services. Open Forms CI only tests PostgreSQL 15, 18 is not tested with Open Forms yet.
+       * Open Forms CI only tests PostgreSQL 15, 18 is not tested with Open Forms yet.
        * A later upgrade to a higher major version is possible, a downgrade is not.
        */
       engine: DatabaseInstanceEngine.postgres({ version: PostgresEngineVersion.VER_17_9 }),
@@ -37,10 +37,10 @@ export class Database extends Construct {
         password: props.databaseSecret.secretValueFromJson('password'),
       },
       vpc: props.vpc,
-      // Not used by the applications, each Open Forms instance gets its own database.
+      // Not used by the applications, each Open Forms service gets its own database.
       databaseName: 'postgres',
       /**
-       * Encrypted with the AWS managed key (aws/rds), not with an own KMS key like KCC and Mijn Services.
+       * Encrypted with the AWS managed key (aws/rds), not with an own KMS key.
        * This environment only holds test data and snapshots are not shared with other accounts, so an own key adds cost without use.
        */
       storageEncrypted: true,
@@ -48,7 +48,7 @@ export class Database extends Construct {
       parameters: {
         /**
          * Only accept SSL connections. This is the RDS default since PostgreSQL 15; set explicitly so it can be turned off by changing this value.
-         * Open Forms and psql connect through libpq, which uses SSL when the server requires it. KCC and Mijn Services set this to 0.
+         * Open Forms and psql connect through libpq, which uses SSL when the server requires it.
          */
         'rds.force_ssl': '1',
       },

@@ -45,7 +45,7 @@ export class ServiceLoadBalancer extends Construct {
     });
 
     /**
-     * Private zone for only alb.<hosted zone>, like Mijn Services; KCC puts this record in the public zone.
+     * Private zone for only alb.<hosted zone>: the internal name of the load balancer only resolves inside the VPC.
      * The certificate is still validated in the public zone.
      * Never give this zone the name of the public zone or of a parent domain: inside the VPC that hides all other records of the public zone.
      */
@@ -62,7 +62,7 @@ export class ServiceLoadBalancer extends Construct {
     this.listener = this.alb.addListener('listener', {
       port: 443,
       certificates: [certificate],
-      // Explicit TLS 1.2 and 1.3 policy, KCC uses the default policy of the listener.
+      // Explicit TLS 1.2 and 1.3 policy instead of the older default policy of the listener.
       sslPolicy: SslPolicy.RECOMMENDED_TLS,
       open: false,
       defaultAction: ListenerAction.fixedResponse(404, {
