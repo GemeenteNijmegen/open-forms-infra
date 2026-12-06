@@ -27,6 +27,12 @@ export interface Configuration {
    * The pipeline deploys the application stages to this environment.
    */
   deploymentEnvironment: Required<Environment>;
+
+  /**
+   * Retention of the automated RDS backups, in days.
+   * @default 35
+   */
+  databaseSnapshotRetentionDays?: number;
 }
 
 // This project only has a development environment: main deploys to gn-open-forms-dev.
