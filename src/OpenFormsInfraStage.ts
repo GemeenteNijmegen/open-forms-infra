@@ -2,7 +2,7 @@ import { PermissionsBoundaryAspect } from '@gemeentenijmegen/aws-constructs';
 import { Aspects, Stage, StageProps, Tags } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { CloudFrontCertificateStack } from './CloudFrontCertificateStack';
-import { Configurable } from './Configuration';
+import { Configurable } from './configuration/ConfigurationInterfaces';
 import { DatabaseStack } from './DatabaseStack';
 import { MainStack } from './MainStack';
 import { Statics } from './Statics';

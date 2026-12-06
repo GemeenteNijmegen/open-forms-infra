@@ -3,7 +3,7 @@ import { CfnOutput, Stack, StackProps } from 'aws-cdk-lib';
 import { Port, SecurityGroup } from 'aws-cdk-lib/aws-ec2';
 import { Secret } from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
-import { Configurable } from './Configuration';
+import { Configurable } from './configuration/ConfigurationInterfaces';
 import { Database } from './constructs/Database';
 import { Statics } from './Statics';
 

@@ -3,7 +3,7 @@ import { Stack, StackProps } from 'aws-cdk-lib';
 import { HostedZone } from 'aws-cdk-lib/aws-route53';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
-import { Configurable } from './Configuration';
+import { Configurable } from './configuration/ConfigurationInterfaces';
 import { ContainerPlatform } from './constructs/ContainerPlatform';
 import { Statics } from './Statics';
 

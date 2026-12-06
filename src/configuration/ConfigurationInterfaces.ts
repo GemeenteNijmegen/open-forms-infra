@@ -1,5 +1,4 @@
 import { Environment } from 'aws-cdk-lib';
-import { Statics } from './Statics';
 
 export interface Configurable {
   configuration: Configuration;
@@ -34,11 +33,3 @@ export interface Configuration {
    */
   databaseSnapshotRetentionDays?: number;
 }
-
-// This project only has a development environment: main deploys to gn-open-forms-dev.
-export const configuration: Configuration = {
-  branch: 'main',
-  environmentName: 'development',
-  buildEnvironment: Statics.gnBuildEnvironment,
-  deploymentEnvironment: Statics.gnOpenFormsDev,
-};
