@@ -1,0 +1,26 @@
+import { PermissionsBoundaryAspect } from '@gemeentenijmegen/aws-constructs';
+import { Aspects, Stage, StageProps, Tags } from 'aws-cdk-lib';
+import { Construct } from 'constructs';
+import { CloudFrontCertificateStack } from './CloudFrontCertificateStack';
+import { Configurable } from './Configuration';
+import { Statics } from './Statics';
+
+export interface OpenFormsInfraStageProps extends StageProps, Configurable { }
+
+export class OpenFormsInfraStage extends Stage {
+  constructor(scope: Construct, id: string, props: OpenFormsInfraStageProps) {
+    super(scope, id, props);
+    Tags.of(this).add('cdkManaged', 'yes');
+    Tags.of(this).add('Project', Statics.projectName);
+    Aspects.of(this).add(new PermissionsBoundaryAspect());
+
+    new CloudFrontCertificateStack(this, 'cloudfront-certificate', {
+      env: {
+        account: props.configuration.deploymentEnvironment.account,
+        region: 'us-east-1',
+      },
+      hostedZoneRegion: props.configuration.deploymentEnvironment.region,
+      description: 'Wildcard certificate for CloudFront',
+    });
+  }
+}

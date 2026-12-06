@@ -49,6 +49,7 @@
   },
   "dependencies": {
     "@gemeentenijmegen/aws-constructs": "^0.0.58",
+    "@gemeentenijmegen/cross-region-parameters": "^0.0.11",
     "@gemeentenijmegen/projen-project-type": "^1.16.5",
     "aws-cdk-lib": "^2.189.1",
     "constructs": "^10.5.1"
