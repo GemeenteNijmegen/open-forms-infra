@@ -404,7 +404,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type"
+            "--filter=esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@aws-lambda-powertools/logger,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type,@gemeentenijmegen/utils,@types/aws-lambda,@types/pg,pg"
           ]
         },
         {
@@ -431,11 +431,16 @@
             "ts-jest",
             "ts-node",
             "typescript",
+            "@aws-lambda-powertools/logger",
             "@gemeentenijmegen/aws-constructs",
             "@gemeentenijmegen/cross-region-parameters",
             "@gemeentenijmegen/projen-project-type",
+            "@gemeentenijmegen/utils",
+            "@types/aws-lambda",
+            "@types/pg",
             "aws-cdk-lib",
-            "constructs"
+            "constructs",
+            "pg"
           ]
         },
         {
