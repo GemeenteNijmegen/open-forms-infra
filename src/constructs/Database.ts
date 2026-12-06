@@ -20,8 +20,13 @@ export class Database extends Construct {
     super(scope, id);
 
     this.db = new DatabaseInstance(this, 'db-instance', {
-      // Major version only, so automatic minor upgrades do not conflict with the template.
-      engine: DatabaseInstanceEngine.postgres({ version: PostgresEngineVersion.of('17', '17') }),
+      /**
+       * Full version because cfn-lint rejects a major-only version; 17.9 is the latest 17 in aws-cdk-lib.
+       * RDS applies newer minor versions automatically, update this value when that happens.
+       * Same major version as KCC and Mijn Services. Open Forms CI only tests PostgreSQL 15, 18 is not tested with Open Forms yet.
+       * A later upgrade to a higher major version is possible, a downgrade is not.
+       */
+      engine: DatabaseInstanceEngine.postgres({ version: PostgresEngineVersion.VER_17_9 }),
       allowMajorVersionUpgrade: true,
       // Smallest instance possible to start with
       instanceType: InstanceType.of(InstanceClass.T3, InstanceSize.MICRO),
