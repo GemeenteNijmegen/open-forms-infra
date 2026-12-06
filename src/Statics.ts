@@ -11,6 +11,10 @@ export class Statics {
   static readonly ssmWildcardCertificateArn = `/${Statics.projectName}/wildcard-certificate/arn`;
 
   static readonly _ssmDatabaseCredentials = `/${Statics.projectName}/internal/database/credentials`;
+  static readonly _ssmDatabaseArn = `/${Statics.projectName}/internal/database/arn`;
+  static readonly _ssmDatabaseHostname = `/${Statics.projectName}/internal/database/hostname`;
+  static readonly _ssmDatabasePort = `/${Statics.projectName}/internal/database/port`;
+  static readonly _ssmDatabaseSecurityGroup = `/${Statics.projectName}/internal/database/security-group`;
 
   // MARK: Environments
   static readonly gnBuildEnvironment = {

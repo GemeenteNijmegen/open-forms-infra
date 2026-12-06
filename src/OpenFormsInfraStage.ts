@@ -3,6 +3,7 @@ import { Aspects, Stage, StageProps, Tags } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { CloudFrontCertificateStack } from './CloudFrontCertificateStack';
 import { Configurable } from './Configuration';
+import { DatabaseStack } from './DatabaseStack';
 import { Statics } from './Statics';
 
 export interface OpenFormsInfraStageProps extends StageProps, Configurable { }
@@ -21,6 +22,12 @@ export class OpenFormsInfraStage extends Stage {
       },
       hostedZoneRegion: props.configuration.deploymentEnvironment.region,
       description: 'Wildcard certificate for CloudFront',
+    });
+
+    new DatabaseStack(this, 'database', {
+      env: props.configuration.deploymentEnvironment,
+      configuration: props.configuration,
+      description: 'Shared PostgreSQL instance',
     });
   }
 }
