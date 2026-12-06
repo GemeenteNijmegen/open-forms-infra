@@ -6,6 +6,7 @@ import { Configurable } from './Configuration';
 import { DatabaseStack } from './DatabaseStack';
 import { MainStack } from './MainStack';
 import { Statics } from './Statics';
+import { StorageStack } from './StorageStack';
 
 export interface OpenFormsInfraStageProps extends StageProps, Configurable { }
 
@@ -29,6 +30,12 @@ export class OpenFormsInfraStage extends Stage {
       env: props.configuration.deploymentEnvironment,
       configuration: props.configuration,
       description: 'Shared PostgreSQL instance',
+    });
+
+    new StorageStack(this, 'storage-stack', {
+      env: props.configuration.deploymentEnvironment,
+      configuration: props.configuration,
+      description: 'Shared EFS file system',
     });
 
     new MainStack(this, 'stack', {
