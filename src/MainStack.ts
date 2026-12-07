@@ -1,6 +1,7 @@
 import { GemeenteNijmegenVpc } from '@gemeentenijmegen/aws-constructs';
 import { Stack, StackProps, Token } from 'aws-cdk-lib';
 import { SecurityGroup } from 'aws-cdk-lib/aws-ec2';
+import { FileSystem } from 'aws-cdk-lib/aws-efs';
 import { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import { HostedZone } from 'aws-cdk-lib/aws-route53';
 import { Secret } from 'aws-cdk-lib/aws-secretsmanager';
@@ -19,7 +20,7 @@ export interface MainStackProps extends StackProps, Configurable { }
 
 /**
  * Container platform shared by the Open Forms services, and the services themselves.
- * Requires the database stack: the database is imported through SSM.
+ * Requires the database and storage stacks, imported through SSM, and the secrets of the parameter stage.
  */
 export class MainStack extends Stack {
   constructor(scope: Construct, id: string, props: MainStackProps) {
@@ -47,6 +48,7 @@ export class MainStack extends Stack {
       redis: containerPlatform.redisInstance,
       database,
       databaseProvider,
+      fileSystem: this.importFileSystem(),
     };
 
     const serviceConfigurations = props.configuration.openFormsServices ?? [];
@@ -64,6 +66,14 @@ export class MainStack extends Stack {
     return HostedZone.fromHostedZoneAttributes(this, 'hostedzone', {
       hostedZoneId: StringParameter.valueForStringParameter(this, Statics.ssmAccountHostedZoneId),
       zoneName: StringParameter.valueForStringParameter(this, Statics.ssmAccountHostedZoneName),
+    });
+  }
+
+  private importFileSystem() {
+    return FileSystem.fromFileSystemAttributes(this, 'filesystem', {
+      fileSystemArn: StringParameter.valueForStringParameter(this, Statics._ssmFilesystemArn),
+      securityGroup: SecurityGroup.fromSecurityGroupId(this, 'filesystem-security-group',
+        StringParameter.valueForStringParameter(this, Statics._ssmFilesystemSecurityGroupId)),
     });
   }
 

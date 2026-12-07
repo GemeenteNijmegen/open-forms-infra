@@ -10,13 +10,18 @@ import { ServiceId } from '../../shared/ServiceId';
  * A mistake here drops data, and only shows when it is too late.
  */
 describe('When a service is removed from the configuration', () => {
-  // Every service needs its own listener priority and Redis databases; the values do not matter here.
-  const ownSlots = (index: number) => ({ listenerPriority: 10 + index, redisDatabases: { cache: 2 * index, celery: 2 * index + 1 } });
+  // Required settings, with a listener priority and Redis databases of its own per service; the values do not matter here.
+  const requiredSettings = (index: number) => ({
+    image: 'ghcr.io/open-formulieren/open-forms:all-extensions-4.0.10',
+    environment: {},
+    listenerPriority: 10 + index,
+    redisDatabases: { cache: 2 * index, celery: 2 * index + 1 },
+  });
   const cases: [string, OpenFormsServiceConfiguration, string][] = [
-    ['a permanent service like stable keeps its database', { id: 'stable', ...ownSlots(0) }, 'retain'],
-    ['a disposable service loses its database', { id: 'test-a', ...ownSlots(1), disposable: {} }, 'destroy'],
+    ['a permanent service like stable keeps its database', { id: 'stable', ...requiredSettings(0) }, 'retain'],
+    ['a disposable service loses its database', { id: 'test-a', ...requiredSettings(1), disposable: {} }, 'destroy'],
     ['a disposable service with dropDatabaseOnRemoval false keeps its database',
-      { id: 'test-b', ...ownSlots(2), disposable: { dropDatabaseOnRemoval: false } }, 'retain'],
+      { id: 'test-b', ...requiredSettings(2), disposable: { dropDatabaseOnRemoval: false } }, 'retain'],
   ];
 
   const stack = new MainStack(new App(), 'stack', {

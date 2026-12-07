@@ -1,10 +1,13 @@
 import { RemovalPolicy, Tags } from 'aws-cdk-lib';
 import { IVpc } from 'aws-cdk-lib/aws-ec2';
 import { Cluster } from 'aws-cdk-lib/aws-ecs';
+import { AccessPoint, IFileSystem } from 'aws-cdk-lib/aws-efs';
 import { IDatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import { IHostedZone } from 'aws-cdk-lib/aws-route53';
 import { Secret } from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
+import { OpenFormsContainerSettings, OpenFormsMedia } from './OpenFormsEcsService';
+import { OpenFormsWeb } from './OpenFormsWeb';
 import { OpenFormsServiceConfiguration } from '../configuration/ConfigurationInterfaces';
 import { ServiceLoadBalancer } from '../constructs/LoadBalancer';
 import { RedisInstance } from '../constructs/Redis';
@@ -27,6 +30,7 @@ export interface OpenFormsPlatform {
   redis: RedisInstance;
   database: IDatabaseInstance;
   databaseProvider: DatabaseProvider;
+  fileSystem: IFileSystem;
 }
 
 export interface OpenFormsServiceProps {
@@ -35,7 +39,7 @@ export interface OpenFormsServiceProps {
 }
 
 /**
- * One Open Forms service on the shared platform: its own database and database owner.
+ * One Open Forms service on the shared platform: its own database, folders on the file system, web with nginx, and a rule on the load balancer.
  */
 export class OpenFormsService extends Construct {
   readonly databaseName: string;
@@ -60,11 +64,78 @@ export class OpenFormsService extends Construct {
 
     // Disposable service: the database and its owner are dropped when the service is removed, unless dropDatabaseOnRemoval is false.
     const dropDatabase = props.serviceConfiguration.disposable && (props.serviceConfiguration.disposable.dropDatabaseOnRemoval ?? true);
-    new AdditionalDatabase(this, 'database', {
+    const database = new AdditionalDatabase(this, 'database', {
       provider: props.platform.databaseProvider,
       dbUserCredentialsSecret: this.databaseCredentials,
       databaseName: this.databaseName,
       removalPolicy: dropDatabase ? RemovalPolicy.DESTROY : RemovalPolicy.RETAIN,
     });
+
+    const configuration = props.serviceConfiguration;
+    const hostName = `${configuration.id}.${props.platform.publicHostedZone.zoneName}`;
+    const settings: OpenFormsContainerSettings = {
+      serviceId: configuration.id,
+      image: configuration.image,
+      environment: this.environment(props, hostName),
+      secretKey: Secret.fromSecretNameV2(this, 'secret-key', Statics._ssmOpenFormsSecretKey),
+      databaseCredentials: this.databaseCredentials,
+    };
+    const media = this.createMedia(props);
+
+    const web = new OpenFormsWeb(this, 'web', {
+      platform: props.platform,
+      settings,
+      media,
+      hostName,
+      listenerPriority: configuration.listenerPriority,
+      superuserCredentials: (configuration.createSuperuser ?? true)
+        ? Secret.fromSecretNameV2(this, 'superuser-credentials', Statics._ssmOpenFormsSuperuserCredentials)
+        : undefined,
+    });
+
+    // The first start runs migrate, so Open Forms may only start once its database and database user exist.
+    for (const ecsService of [web.ecsService.service]) {
+      ecsService.node.addDependency(database);
+    }
+  }
+
+  /**
+   * The environment from the configuration, with the values from the infrastructure on top.
+   */
+  private environment(props: OpenFormsServiceProps, hostName: string): Record<string, string> {
+    const { platform, serviceConfiguration } = props;
+    const redis = `${platform.redis.db.attrRedisEndpointAddress}:${platform.redis.db.attrRedisEndpointPort}`;
+    const { cache, celery } = serviceConfiguration.redisDatabases;
+    return {
+      ENVIRONMENT_LABEL: serviceConfiguration.id,
+      ...serviceConfiguration.environment,
+      // Strict on purpose: Open Forms only starts a form from a URL whose host is in this list, and * does not count.
+      // localhost is for the health check inside the container.
+      ALLOWED_HOSTS: `${hostName},localhost`,
+      BASE_URL: `https://${hostName}`,
+      CSRF_TRUSTED_ORIGINS: `https://${hostName}`,
+      IS_HTTPS: 'True',
+      DB_HOST: platform.database.dbInstanceEndpointAddress,
+      DB_PORT: platform.database.dbInstanceEndpointPort,
+      DB_NAME: this.databaseName,
+      CACHE_DEFAULT: `${redis}/${cache}`,
+      CACHE_AXES: `${redis}/${cache}`,
+      CACHE_PORTALOCKER: `${redis}/${cache}`,
+      CELERY_BROKER_URL: `redis://${redis}/${celery}`,
+      CELERY_RESULT_BACKEND: `redis://${redis}/${celery}`,
+    };
+  }
+
+  /**
+   * Own folders on the shared file system, owned by the user Open Forms runs as (1000). Removing the service keeps the files.
+   */
+  private createMedia(props: OpenFormsServiceProps): OpenFormsMedia {
+    const accessPoint = (name: string) => new AccessPoint(this, `${name}-access-point`, {
+      fileSystem: props.platform.fileSystem,
+      path: `/open-forms/${props.serviceConfiguration.id}/${name}`,
+      createAcl: { ownerUid: '1000', ownerGid: '1000', permissions: '755' },
+      posixUser: { uid: '1000', gid: '1000' },
+    });
+    return { media: accessPoint('media'), privateMedia: accessPoint('private-media') };
   }
 }

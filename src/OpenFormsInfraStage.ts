@@ -32,7 +32,7 @@ export class OpenFormsInfraStage extends Stage {
       description: 'Shared PostgreSQL instance',
     });
 
-    new StorageStack(this, 'storage-stack', {
+    const storageStack = new StorageStack(this, 'storage-stack', {
       env: props.configuration.deploymentEnvironment,
       configuration: props.configuration,
       description: 'Shared EFS file system',
@@ -44,5 +44,6 @@ export class OpenFormsInfraStage extends Stage {
       description: 'Container platform (Fargate cluster, internal load balancer, Redis) and Open Forms services',
     });
     mainStack.addStackDependency(databaseStack, 'Open Forms services import the database through SSM');
+    mainStack.addStackDependency(storageStack, 'Open Forms services import the file system through SSM');
   }
 }

@@ -12,11 +12,12 @@ export interface RedisInstanceProps {
 export class RedisInstance extends Construct {
 
   readonly db: CfnCacheCluster;
+  readonly securityGroup: SecurityGroup;
 
   constructor(scope: Construct, id: string, props: RedisInstanceProps) {
     super(scope, id);
 
-    const redisSecurityGroup = new SecurityGroup(this, 'redis-security-group', {
+    this.securityGroup = new SecurityGroup(this, 'redis-security-group', {
       vpc: props.vpc,
       description: 'Shared Redis of the Open Forms services',
       allowAllOutbound: true,
@@ -33,7 +34,7 @@ export class RedisInstance extends Construct {
       engine: 'redis',
       numCacheNodes: 1,
       cacheSubnetGroupName: redisSubnetGroup.ref,
-      vpcSecurityGroupIds: [redisSecurityGroup.securityGroupId],
+      vpcSecurityGroupIds: [this.securityGroup.securityGroupId],
       snapshotRetentionLimit: 5,
     });
   }

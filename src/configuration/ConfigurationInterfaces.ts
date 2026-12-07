@@ -43,6 +43,22 @@ export interface Configuration {
 export interface OpenFormsServiceConfiguration {
   id: string;
   /**
+   * Open Forms image with a fixed tag, for example ghcr.io/open-formulieren/open-forms:all-extensions-4.0.10.
+   * Only published for linux/amd64, so the tasks run on X86_64.
+   */
+  image: string;
+  /**
+   * Environment variables of all Open Forms containers of this service: usually ...OpenFormsSharedEnvironmentConfiguration, with overrides per key.
+   * The service sets the values that come from the infrastructure (database, Redis, host name) itself; those win.
+   */
+  environment: Record<string, string>;
+  /**
+   * Create the first superuser from the shared superuser secret at every start of web. When the user exists, the container stops with an error and web keeps running.
+   * Turn off once personal accounts exist.
+   * @default true
+   */
+  createSuperuser?: boolean;
+  /**
    * Priority of the rule for this service on the listener of the shared load balancer: 1 to 50000, unique per service.
    * Checked at synth by ListenerPriority.
    */
