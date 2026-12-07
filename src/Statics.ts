@@ -20,6 +20,8 @@ export class Statics {
   static readonly _ssmDatabaseSecurityGroup = `/${Statics.projectName}/internal/database/security-group`;
   static readonly _ssmFilesystemArn = `/${Statics.projectName}/internal/filesystem-arn`;
   static readonly _ssmFilesystemSecurityGroupId = `/${Statics.projectName}/internal/filesystem-security-group-id`;
+  static readonly _ssmOpenFormsSecretKey = `/${Statics.projectName}/internal/open-forms/secret-key`;
+  static readonly _ssmOpenFormsSuperuserCredentials = `/${Statics.projectName}/internal/open-forms/superuser-credentials`;
 
   // MARK: Environments
   static readonly gnBuildEnvironment = {

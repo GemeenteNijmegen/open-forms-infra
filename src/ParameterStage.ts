@@ -32,5 +32,25 @@ export class ParameterStack extends Stack {
         generateStringKey: 'password',
       },
     });
+
+    // Shared by all Open Forms services in this development environment. Changing it logs everyone out of every service.
+    new Secret(this, 'open-forms-secret-key', {
+      description: 'Django SECRET_KEY of all Open Forms services',
+      secretName: Statics._ssmOpenFormsSecretKey,
+      generateSecretString: {
+        excludePunctuation: true,
+      },
+    });
+
+    // Only for the first login on a new service: create personal accounts with it, then stop using it.
+    new Secret(this, 'open-forms-superuser-credentials', {
+      description: 'First superuser of every Open Forms service, only for the first login',
+      secretName: Statics._ssmOpenFormsSuperuserCredentials,
+      generateSecretString: {
+        excludePunctuation: true,
+        secretStringTemplate: JSON.stringify({ username: 'admin', email: 'devops@nijmegen.nl' }),
+        generateStringKey: 'password',
+      },
+    });
   }
 }
