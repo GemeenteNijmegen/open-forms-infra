@@ -1,4 +1,4 @@
-import { RemovalPolicy, Tags } from 'aws-cdk-lib';
+import { Duration, RemovalPolicy, Tags } from 'aws-cdk-lib';
 import { IVpc } from 'aws-cdk-lib/aws-ec2';
 import { Cluster } from 'aws-cdk-lib/aws-ecs';
 import { AccessPoint, IFileSystem } from 'aws-cdk-lib/aws-efs';
@@ -6,7 +6,7 @@ import { IDatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import { IHostedZone } from 'aws-cdk-lib/aws-route53';
 import { Secret } from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
-import { OpenFormsContainerSettings, OpenFormsMedia } from './OpenFormsEcsService';
+import { OpenFormsContainerSettings, OpenFormsEcsService, OpenFormsMedia } from './OpenFormsEcsService';
 import { OpenFormsWeb } from './OpenFormsWeb';
 import { OpenFormsServiceConfiguration } from '../configuration/ConfigurationInterfaces';
 import { ServiceLoadBalancer } from '../constructs/LoadBalancer';
@@ -39,7 +39,7 @@ export interface OpenFormsServiceProps {
 }
 
 /**
- * One Open Forms service on the shared platform: its own database, folders on the file system, web with nginx, and a rule on the load balancer.
+ * One Open Forms service on the shared platform: its own database and folders on the file system, web with nginx behind the load balancer, worker and beat.
  */
 export class OpenFormsService extends Construct {
   readonly databaseName: string;
@@ -93,8 +93,33 @@ export class OpenFormsService extends Construct {
         : undefined,
     });
 
-    // The first start runs migrate, so Open Forms may only start once its database and database user exist.
-    for (const ecsService of [web.ecsService.service]) {
+    const worker = new OpenFormsEcsService(this, 'worker', {
+      platform: props.platform,
+      settings,
+      component: 'worker',
+      cpu: 512,
+      memoryLimitMiB: 1024,
+      command: ['/celery_worker.sh'],
+      // The worker calls itself celery@<host name up to the first dot>; on Fargate the host name has dots, so pass the same name.
+      healthCheck: 'maykin-common worker-health-check --broker "$CELERY_BROKER_URL" --liveness-file /app/tmp/celery_worker_event_loop.live'
+        + ' --max-age=70 --worker-name="celery@${HOSTNAME%%.*}"',
+      healthCheckStartPeriod: Duration.seconds(120),
+      media,
+    });
+
+    const beat = new OpenFormsEcsService(this, 'beat', {
+      platform: props.platform,
+      settings,
+      component: 'beat',
+      cpu: 256,
+      memoryLimitMiB: 512,
+      command: ['/celery_beat.sh'],
+      healthCheck: 'maykin-common beat-health-check --file=/app/tmp/celery_beat.live --max-age=120',
+      healthCheckStartPeriod: Duration.seconds(120),
+    });
+
+    // Every component needs the database and its user, and web runs migrate on its first start, so start only once they exist.
+    for (const ecsService of [web.ecsService.service, worker.service, beat.service]) {
       ecsService.node.addDependency(database);
     }
   }

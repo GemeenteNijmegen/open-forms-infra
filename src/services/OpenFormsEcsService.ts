@@ -128,6 +128,9 @@ export class OpenFormsEcsService extends Construct {
       circuitBreaker: { rollback: true },
       enableExecuteCommand: true,
       healthCheckGracePeriod: props.healthCheckGracePeriod,
+      // The new task starts first and the old one stops once the new one is healthy, so there is no gap.
+      minHealthyPercent: 100,
+      maxHealthyPercent: 200,
     });
 
     platform.database.connections.allowDefaultPortFrom(this.service, `${settings.serviceId}: Open Forms ${component}`);
