@@ -31,4 +31,8 @@ export class Statics {
     account: '614893234438',
     region: 'eu-central-1',
   };
+
+  static databaseCredentialsName(databaseName: string) {
+    return `/${Statics.projectName}/internal/database/${databaseName}/credentials`;
+  }
 }

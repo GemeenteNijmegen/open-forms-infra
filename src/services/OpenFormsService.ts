@@ -5,6 +5,7 @@ import { OpenFormsServiceConfiguration } from '../configuration/ConfigurationInt
 import { AdditionalDatabase } from '../custom-resources/additional-database/AdditionalDatabase';
 import { DatabaseProvider } from '../custom-resources/additional-database/DatabaseProvider';
 import { ServiceId } from '../shared/ServiceId';
+import { Statics } from '../Statics';
 
 export interface OpenFormsServiceProps {
   serviceConfiguration: OpenFormsServiceConfiguration;
@@ -25,9 +26,9 @@ export class OpenFormsService extends Construct {
 
     this.databaseName = ServiceId.toDatabaseName(props.serviceConfiguration.id);
 
-    // No fixed secret name: only this service uses it, and a disposable service can be created again with the same id.
     this.databaseCredentials = new Secret(this, 'database-credentials', {
-      description: `Database owner of Open Forms service ${props.serviceConfiguration.id}`,
+      secretName: Statics.databaseCredentialsName(this.databaseName),
+      description: `${props.serviceConfiguration.id}: database owner of the Open Forms service`,
       generateSecretString: {
         excludePunctuation: true,
         secretStringTemplate: JSON.stringify({ username: this.databaseName }),
