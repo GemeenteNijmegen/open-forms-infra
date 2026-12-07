@@ -10,6 +10,8 @@ import { Configurable } from './configuration/ConfigurationInterfaces';
 import { ContainerPlatform } from './constructs/ContainerPlatform';
 import { DatabaseProvider } from './custom-resources/additional-database/DatabaseProvider';
 import { OpenFormsService } from './services/OpenFormsService';
+import { ListenerPriority } from './shared/ListenerPriority';
+import { RedisDatabase } from './shared/RedisDatabase';
 import { ServiceId } from './shared/ServiceId';
 import { Statics } from './Statics';
 
@@ -51,6 +53,8 @@ export class MainStack extends Stack {
 
     const serviceConfigurations = props.configuration.openFormsServices ?? [];
     ServiceId.assertValidList(serviceConfigurations.map(service => service.id));
+    ListenerPriority.assertValidList(serviceConfigurations);
+    RedisDatabase.assertValidList(serviceConfigurations);
     // Own scope for the services: a service id can never clash with the other constructs of this stack.
     const services = new Construct(this, 'services');
     for (const serviceConfiguration of serviceConfigurations) {

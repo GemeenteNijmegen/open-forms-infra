@@ -8,6 +8,6 @@ export const developmentConfiguration: Configuration = {
   buildEnvironment: Statics.gnBuildEnvironment,
   deploymentEnvironment: Statics.gnOpenFormsDev,
   openFormsServices: [
-    { id: 'stable' },
+    { id: 'stable', listenerPriority: 10, redisDatabases: { cache: 0, celery: 1 } },
   ],
 };
