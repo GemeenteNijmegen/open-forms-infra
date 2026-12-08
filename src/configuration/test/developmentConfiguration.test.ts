@@ -22,6 +22,10 @@ describe('developmentConfiguration', () => {
     expect(() => ServiceId.assertValidList(serviceIds)).not.toThrow();
   });
 
+  test('no service is called \'alb\': its host alb.<zone> is already the name of the load balancer', () => {
+    expect(serviceIds).not.toContain('alb');
+  });
+
   test('each service has its own valid listener priority (if not: change the configuration, not this test)', () => {
     expect(() => ListenerPriority.assertValidList(services)).not.toThrow();
   });
