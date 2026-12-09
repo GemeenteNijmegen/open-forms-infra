@@ -74,6 +74,9 @@
       "steps": [
         {
           "spawn": "bundle:custom-resources/additional-database/databaseCustomResource.lambda"
+        },
+        {
+          "spawn": "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda"
         }
       ]
     },
@@ -108,6 +111,45 @@
             "--target=node24",
             "--platform=node",
             "--outfile=assets/custom-resources/additional-database/databaseCustomResource.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*",
+            "--watch"
+          ]
+        }
+      ]
+    },
+    "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda": {
+      "name": "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda",
+      "description": "Create a JavaScript bundle from src/custom-resources/security-group-by-name/securityGroupByName.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/custom-resources/security-group-by-name/securityGroupByName.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/custom-resources/security-group-by-name/securityGroupByName.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*"
+          ]
+        }
+      ]
+    },
+    "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda:watch": {
+      "name": "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda:watch",
+      "description": "Continuously update the JavaScript bundle from src/custom-resources/security-group-by-name/securityGroupByName.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/custom-resources/security-group-by-name/securityGroupByName.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/custom-resources/security-group-by-name/securityGroupByName.lambda/index.js",
             "--packages=bundle",
             "--tsconfig=test/tsconfig.json",
             "--external:@aws-sdk/*",
@@ -448,7 +490,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@aws-lambda-powertools/logger,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type,@gemeentenijmegen/utils,@types/aws-lambda,@types/pg,pg"
+            "--filter=esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@aws-lambda-powertools/logger,@aws-sdk/client-ec2,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type,@gemeentenijmegen/utils,@types/aws-lambda,@types/pg,pg"
           ]
         },
         {
@@ -476,6 +518,7 @@
             "ts-node",
             "typescript",
             "@aws-lambda-powertools/logger",
+            "@aws-sdk/client-ec2",
             "@gemeentenijmegen/aws-constructs",
             "@gemeentenijmegen/cross-region-parameters",
             "@gemeentenijmegen/projen-project-type",

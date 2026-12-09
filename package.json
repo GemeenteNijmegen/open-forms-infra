@@ -7,6 +7,8 @@
     "bundle": "projen bundle",
     "bundle:custom-resources/additional-database/databaseCustomResource.lambda": "projen bundle:custom-resources/additional-database/databaseCustomResource.lambda",
     "bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch": "projen bundle:custom-resources/additional-database/databaseCustomResource.lambda:watch",
+    "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda": "projen bundle:custom-resources/security-group-by-name/securityGroupByName.lambda",
+    "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda:watch": "projen bundle:custom-resources/security-group-by-name/securityGroupByName.lambda:watch",
     "cfn-lint": "projen cfn-lint",
     "clobber": "projen clobber",
     "compile": "projen compile",
@@ -52,6 +54,7 @@
   },
   "dependencies": {
     "@aws-lambda-powertools/logger": "^2.37.0",
+    "@aws-sdk/client-ec2": "^3.1187.0",
     "@gemeentenijmegen/aws-constructs": "^0.0.58",
     "@gemeentenijmegen/cross-region-parameters": "^0.0.11",
     "@gemeentenijmegen/projen-project-type": "^1.16.7",

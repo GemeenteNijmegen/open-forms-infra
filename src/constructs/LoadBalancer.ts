@@ -1,11 +1,13 @@
 import { Duration, Tags } from 'aws-cdk-lib';
 import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
-import { IVpc, SecurityGroup, SubnetType } from 'aws-cdk-lib/aws-ec2';
+import { IDistribution } from 'aws-cdk-lib/aws-cloudfront';
+import { IVpc, Port, SecurityGroup, SubnetType } from 'aws-cdk-lib/aws-ec2';
 import { ApplicationListener, ApplicationLoadBalancer, ApplicationProtocol, ListenerAction, SslPolicy } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import { ARecord, IHostedZone, PrivateHostedZone, RecordTarget } from 'aws-cdk-lib/aws-route53';
 import { LoadBalancerTarget } from 'aws-cdk-lib/aws-route53-targets';
 import { Bucket } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
+import { SecurityGroupByName } from '../custom-resources/security-group-by-name/SecurityGroupByName';
 
 export interface ServiceLoadBalancerProps {
   vpc: IVpc;
@@ -29,9 +31,12 @@ export class ServiceLoadBalancer extends Construct {
    * A CloudFront VPC origin must use this name, otherwise the certificate does not match.
    */
   readonly loadBalancerDomainName: string;
+  private readonly vpc: IVpc;
+  private cloudFrontSecurityGroup?: SecurityGroupByName;
 
   constructor(scope: Construct, id: string, props: ServiceLoadBalancerProps) {
     super(scope, id);
+    this.vpc = props.vpc;
 
     this.loadBalancerDomainName = `alb.${props.publicHostedZone.zoneName}`;
     const certificate = new Certificate(this, 'cert', {
@@ -91,5 +96,20 @@ export class ServiceLoadBalancer extends Construct {
     // S3 has no description field; a tag makes the bucket recognisable without a fixed bucket name.
     Tags.of(accessLogs).add('Description', 'Access logs of the internal load balancer');
     this.alb.logAccessLogs(accessLogs);
+  }
+
+  /**
+   * Allows HTTPS from the CloudFront VPC origins to the load balancer. Call once for every distribution with a VPC origin to this load balancer.
+   * AWS creates the security group of the VPC origins together with the first VPC origin, so it is looked up after all distributions.
+   */
+  allowCloudFront(distribution: IDistribution) {
+    if (!this.cloudFrontSecurityGroup) {
+      this.cloudFrontSecurityGroup = new SecurityGroupByName(this, 'cfn-cloudfront-sg', {
+        securityGroupName: 'CloudFront-VPCOrigins-Service-SG',
+        vpc: this.vpc,
+      });
+      this.alb.connections.allowFrom(this.cloudFrontSecurityGroup.securityGroup, Port.HTTPS, 'CloudFront VPC origins');
+    }
+    this.cloudFrontSecurityGroup.lookUpAfter(distribution);
   }
 }

@@ -4,6 +4,7 @@ const project = new GemeenteNijmegenCdkApp({
   cdkVersion: '2.189.1',
   deps: [
     '@aws-lambda-powertools/logger',
+    '@aws-sdk/client-ec2',
     '@gemeentenijmegen/projen-project-type',
     '@gemeentenijmegen/cross-region-parameters',
     '@gemeentenijmegen/utils',
