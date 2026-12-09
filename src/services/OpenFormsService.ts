@@ -117,7 +117,7 @@ export class OpenFormsService extends Construct {
       command: ['/celery_worker.sh'],
       // The worker calls itself celery@<host name up to the first dot>; on Fargate the host name has dots, so pass the same name.
       healthCheck: 'maykin-common worker-health-check --broker "$CELERY_BROKER_URL" --liveness-file /app/tmp/celery_worker_event_loop.live'
-        + ' --max-age=70 --worker-name="celery@${HOSTNAME%%.*}"',
+        + ' --max-age=70 --worker-name="celery@${HOSTNAME%%.*}" >> /proc/1/fd/1 2>&1',
       healthCheckStartPeriod: Duration.seconds(120),
       media,
     });
@@ -129,7 +129,7 @@ export class OpenFormsService extends Construct {
       cpu: 256,
       memoryLimitMiB: 512,
       command: ['/celery_beat.sh'],
-      healthCheck: 'maykin-common beat-health-check --file=/app/tmp/celery_beat.live --max-age=120',
+      healthCheck: 'maykin-common beat-health-check --file=/app/tmp/celery_beat.live --max-age=120 >> /proc/1/fd/1 2>&1',
       healthCheckStartPeriod: Duration.seconds(120),
     });
 

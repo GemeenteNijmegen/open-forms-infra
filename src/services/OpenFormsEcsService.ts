@@ -43,7 +43,7 @@ export interface OpenFormsEcsServiceProps {
    */
   command?: string[];
   /**
-   * Health check of the Open Forms container, as a shell command. Its output goes to the container log.
+   * Health check of the Open Forms container, as a shell command.
    */
   healthCheck: string;
   /**
@@ -103,7 +103,7 @@ export class OpenFormsEcsService extends Construct {
       secrets: OpenFormsEcsService.secrets(settings),
       logging: this.logDriver(component),
       healthCheck: {
-        command: ['CMD-SHELL', `${props.healthCheck} >> /proc/1/fd/1 2>&1`],
+        command: ['CMD-SHELL', props.healthCheck],
         interval: Duration.seconds(30),
         timeout: Duration.seconds(10),
         retries: 3,
