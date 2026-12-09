@@ -38,6 +38,10 @@ export class OpenFormsWeb extends Construct {
       component: 'web',
       cpu: 1024,
       memoryLimitMiB: 2048,
+      /**
+       * Output not to /proc/1/fd/1 as for worker and beat: uwsgi replaces its stdout with a socket for its loggers, which cannot be opened there.
+       * uwsgi logs the health check requests itself.
+       */
       healthCheck: 'maykin-common health-check --endpoint=http://localhost:8000/_healthz/livez/ --timeout=3',
       // The first start runs all migrations. 300 seconds is the maximum of ECS.
       healthCheckStartPeriod: Duration.seconds(300),
