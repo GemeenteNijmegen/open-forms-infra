@@ -45,6 +45,7 @@ export class MainStack extends Stack {
       publicHostedZone,
       cluster: containerPlatform.cluster,
       loadBalancer: containerPlatform.loadBalancer,
+      wildcardCertificate: containerPlatform.wildcardCertificate,
       redis: containerPlatform.redisInstance,
       database,
       databaseProvider,

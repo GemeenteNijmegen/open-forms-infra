@@ -1,4 +1,5 @@
 import { Duration, RemovalPolicy, Tags } from 'aws-cdk-lib';
+import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { IVpc } from 'aws-cdk-lib/aws-ec2';
 import { Cluster } from 'aws-cdk-lib/aws-ecs';
 import { AccessPoint, IFileSystem } from 'aws-cdk-lib/aws-efs';
@@ -11,6 +12,7 @@ import { OpenFormsWeb } from './OpenFormsWeb';
 import { OpenFormsServiceConfiguration } from '../configuration/ConfigurationInterfaces';
 import { ServiceLoadBalancer } from '../constructs/LoadBalancer';
 import { RedisInstance } from '../constructs/Redis';
+import { SubdomainCloudFront } from '../constructs/SubdomainCloudFront';
 import { AdditionalDatabase } from '../custom-resources/additional-database/AdditionalDatabase';
 import { DatabaseProvider } from '../custom-resources/additional-database/DatabaseProvider';
 import { ServiceId } from '../shared/ServiceId';
@@ -27,6 +29,10 @@ export interface OpenFormsPlatform {
   publicHostedZone: IHostedZone;
   cluster: Cluster;
   loadBalancer: ServiceLoadBalancer;
+  /**
+   * Wildcard certificate in us-east-1 for the CloudFront distributions.
+   */
+  wildcardCertificate: ICertificate;
   redis: RedisInstance;
   database: IDatabaseInstance;
   databaseProvider: DatabaseProvider;
@@ -39,7 +45,8 @@ export interface OpenFormsServiceProps {
 }
 
 /**
- * One Open Forms service on the shared platform: its own database and folders on the file system, web with nginx behind the load balancer, worker and beat.
+ * One Open Forms service on the shared platform: its own database and folders on the file system,
+ * web with nginx behind the load balancer, worker and beat, and CloudFront with DNS records for public access.
  */
 export class OpenFormsService extends Construct {
   readonly databaseName: string;
@@ -93,6 +100,14 @@ export class OpenFormsService extends Construct {
         : undefined,
     });
 
+    new SubdomainCloudFront(this, 'cloudfront', {
+      hostName,
+      publicHostedZone: props.platform.publicHostedZone,
+      loadBalancer: props.platform.loadBalancer,
+      certificate: props.platform.wildcardCertificate,
+      comment: `${configuration.id}: Open Forms service`,
+    });
+
     const worker = new OpenFormsEcsService(this, 'worker', {
       platform: props.platform,
       settings,
@@ -140,6 +155,8 @@ export class OpenFormsService extends Construct {
       BASE_URL: `https://${hostName}`,
       CSRF_TRUSTED_ORIGINS: `https://${hostName}`,
       IS_HTTPS: 'True',
+      // CloudFront, the load balancer and nginx: Open Forms takes the visitor's address for login blocking and throttling from X-Forwarded-For.
+      NUM_PROXIES: '3',
       DB_HOST: platform.database.dbInstanceEndpointAddress,
       DB_PORT: platform.database.dbInstanceEndpointPort,
       DB_NAME: this.databaseName,

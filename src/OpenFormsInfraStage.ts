@@ -17,7 +17,7 @@ export class OpenFormsInfraStage extends Stage {
     Tags.of(this).add('Project', Statics.projectName);
     Aspects.of(this).add(new PermissionsBoundaryAspect());
 
-    new CloudFrontCertificateStack(this, 'cloudfront-certificate', {
+    const cloudFrontCertificateStack = new CloudFrontCertificateStack(this, 'cloudfront-certificate', {
       env: {
         account: props.configuration.deploymentEnvironment.account,
         region: 'us-east-1',
@@ -45,5 +45,6 @@ export class OpenFormsInfraStage extends Stage {
     });
     mainStack.addStackDependency(databaseStack, 'Open Forms services import the database through SSM');
     mainStack.addStackDependency(storageStack, 'Open Forms services import the file system through SSM');
+    mainStack.addStackDependency(cloudFrontCertificateStack, 'CloudFront distributions import the certificate through SSM in us-east-1');
   }
 }

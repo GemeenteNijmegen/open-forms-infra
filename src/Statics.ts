@@ -11,6 +11,7 @@ export class Statics {
   /**
    * Stored in us-east-1, read with RemoteParameters from stacks in other regions.
    */
+  static readonly ssmWildcardCertificatePath = `/${Statics.projectName}/wildcard-certificate`;
   static readonly ssmWildcardCertificateArn = `/${Statics.projectName}/wildcard-certificate/arn`;
 
   static readonly _ssmDatabaseCredentials = `/${Statics.projectName}/internal/database/credentials`;
