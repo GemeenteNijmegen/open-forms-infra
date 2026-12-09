@@ -11,6 +11,7 @@ export class Statics {
   /**
    * Stored in us-east-1, read with RemoteParameters from stacks in other regions.
    */
+  static readonly ssmWildcardCertificatePath = `/${Statics.projectName}/wildcard-certificate`;
   static readonly ssmWildcardCertificateArn = `/${Statics.projectName}/wildcard-certificate/arn`;
 
   static readonly _ssmDatabaseCredentials = `/${Statics.projectName}/internal/database/credentials`;
@@ -20,6 +21,8 @@ export class Statics {
   static readonly _ssmDatabaseSecurityGroup = `/${Statics.projectName}/internal/database/security-group`;
   static readonly _ssmFilesystemArn = `/${Statics.projectName}/internal/filesystem-arn`;
   static readonly _ssmFilesystemSecurityGroupId = `/${Statics.projectName}/internal/filesystem-security-group-id`;
+  static readonly _ssmOpenFormsSecretKey = `/${Statics.projectName}/internal/open-forms/secret-key`;
+  static readonly _ssmOpenFormsSuperuserCredentials = `/${Statics.projectName}/internal/open-forms/superuser-credentials`;
 
   // MARK: Environments
   static readonly gnBuildEnvironment = {

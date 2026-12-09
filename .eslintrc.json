@@ -46,6 +46,7 @@
     "*.generated.ts",
     "coverage",
     "src/custom-resources/additional-database/databaseCustomResource-function.ts",
+    "src/custom-resources/security-group-by-name/securityGroupByName-function.ts",
     "!.projenrc.ts",
     "!projenrc/**/*.ts"
   ],
@@ -160,6 +161,7 @@
           "**/test/**",
           "**/build-tools/**",
           "src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
+          "src/custom-resources/security-group-by-name/securityGroupByName.lambda.ts",
           ".projenrc.ts",
           "projenrc/**/*.ts"
         ],
