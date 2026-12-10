@@ -23,6 +23,7 @@
 /package-lock.json linguist-generated
 /package.json linguist-generated
 /projenrc/tsconfig.json linguist-generated linguist-language=JSON-with-Comments
+/src/constructs/operating-hours/operatingHoursEnforcer-function.ts linguist-generated
 /src/custom-resources/additional-database/databaseCustomResource-function.ts linguist-generated
 /src/custom-resources/security-group-by-name/securityGroupByName-function.ts linguist-generated
 /test/tsconfig.json linguist-generated linguist-language=JSON-with-Comments

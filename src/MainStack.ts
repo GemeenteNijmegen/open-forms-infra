@@ -9,6 +9,7 @@ import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 import { Configurable } from './configuration/ConfigurationInterfaces';
 import { ContainerPlatform } from './constructs/ContainerPlatform';
+import { OperatingHourEnforcer } from './constructs/operating-hours/OperatingHourEnforcer';
 import { DatabaseProvider } from './custom-resources/additional-database/DatabaseProvider';
 import { OpenFormsPlatform, OpenFormsService } from './services/OpenFormsService';
 import { ListenerPriority } from './shared/ListenerPriority';
@@ -32,6 +33,12 @@ export class MainStack extends Stack {
       vpc,
       publicHostedZone,
     });
+    if (props.configuration.containerOperationalHours) {
+      new OperatingHourEnforcer(this, 'operating-hours', {
+        cluster: containerPlatform.cluster,
+        operatingHours: props.configuration.containerOperationalHours,
+      });
+    }
 
     const database = this.importDatabase();
     const databaseProvider = new DatabaseProvider(this, 'database-provider', {

@@ -18,6 +18,7 @@
     "cdk.json",
     "LICENSE",
     "projenrc/tsconfig.json",
+    "src/constructs/operating-hours/operatingHoursEnforcer-function.ts",
     "src/custom-resources/additional-database/databaseCustomResource-function.ts",
     "src/custom-resources/security-group-by-name/securityGroupByName-function.ts",
     "test/tsconfig.json",

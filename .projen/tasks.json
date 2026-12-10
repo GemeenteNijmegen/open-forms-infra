@@ -73,10 +73,52 @@
       "description": "Prepare assets",
       "steps": [
         {
+          "spawn": "bundle:constructs/operating-hours/operatingHoursEnforcer.lambda"
+        },
+        {
           "spawn": "bundle:custom-resources/additional-database/databaseCustomResource.lambda"
         },
         {
           "spawn": "bundle:custom-resources/security-group-by-name/securityGroupByName.lambda"
+        }
+      ]
+    },
+    "bundle:constructs/operating-hours/operatingHoursEnforcer.lambda": {
+      "name": "bundle:constructs/operating-hours/operatingHoursEnforcer.lambda",
+      "description": "Create a JavaScript bundle from src/constructs/operating-hours/operatingHoursEnforcer.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/constructs/operating-hours/operatingHoursEnforcer.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/constructs/operating-hours/operatingHoursEnforcer.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*"
+          ]
+        }
+      ]
+    },
+    "bundle:constructs/operating-hours/operatingHoursEnforcer.lambda:watch": {
+      "name": "bundle:constructs/operating-hours/operatingHoursEnforcer.lambda:watch",
+      "description": "Continuously update the JavaScript bundle from src/constructs/operating-hours/operatingHoursEnforcer.lambda.ts",
+      "steps": [
+        {
+          "execArgs": [
+            "esbuild",
+            "--bundle",
+            "src/constructs/operating-hours/operatingHoursEnforcer.lambda.ts",
+            "--target=node24",
+            "--platform=node",
+            "--outfile=assets/constructs/operating-hours/operatingHoursEnforcer.lambda/index.js",
+            "--packages=bundle",
+            "--tsconfig=test/tsconfig.json",
+            "--external:@aws-sdk/*",
+            "--watch"
+          ]
         }
       ]
     },
@@ -490,7 +532,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@aws-lambda-powertools/logger,@aws-sdk/client-ec2,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type,@gemeentenijmegen/utils,@types/aws-lambda,@types/pg,pg"
+            "--filter=aws-sdk-client-mock,esbuild,eslint-import-resolver-typescript,eslint-plugin-import,projen,ts-node,@aws-lambda-powertools/logger,@aws-sdk/client-dynamodb,@aws-sdk/client-ec2,@aws-sdk/client-ecs,@gemeentenijmegen/aws-constructs,@gemeentenijmegen/cross-region-parameters,@gemeentenijmegen/projen-project-type,@gemeentenijmegen/utils,@types/aws-lambda,@types/pg,pg"
           ]
         },
         {
@@ -506,6 +548,7 @@
             "@typescript-eslint/eslint-plugin",
             "@typescript-eslint/parser",
             "aws-cdk",
+            "aws-sdk-client-mock",
             "commit-and-tag-version",
             "esbuild",
             "eslint-import-resolver-typescript",
@@ -518,7 +561,9 @@
             "ts-node",
             "typescript",
             "@aws-lambda-powertools/logger",
+            "@aws-sdk/client-dynamodb",
             "@aws-sdk/client-ec2",
+            "@aws-sdk/client-ecs",
             "@gemeentenijmegen/aws-constructs",
             "@gemeentenijmegen/cross-region-parameters",
             "@gemeentenijmegen/projen-project-type",
