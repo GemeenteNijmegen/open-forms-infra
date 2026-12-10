@@ -17,6 +17,11 @@ export interface OperatingHours {
    * End hour on 24-hour clock (Europe/Amsterdam). E.g. 19 for 7 PM.
    */
   endHour: number;
+  /**
+   * Treat Saturday and Sunday (Europe/Amsterdam) as outside operating hours.
+   * @default false
+   */
+  weekdaysOnly?: boolean;
 }
 
 export interface OperatingHourEnforcerProps {
@@ -52,6 +57,7 @@ export class OperatingHourEnforcer extends Construct {
         TABLE_NAME: table.tableName,
         START_HOUR: props.operatingHours.startHour.toString(),
         END_HOUR: props.operatingHours.endHour.toString(),
+        WEEKDAYS_ONLY: String(props.operatingHours.weekdaysOnly ?? false),
         POWERTOOLS_LOG_LEVEL: 'INFO',
       },
     });

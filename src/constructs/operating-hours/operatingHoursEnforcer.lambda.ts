@@ -16,10 +16,12 @@ export async function handler(): Promise<void> {
   const tableName = process.env.TABLE_NAME!;
   const startHour = parseInt(process.env.START_HOUR!);
   const endHour = parseInt(process.env.END_HOUR!);
+  const weekdaysOnly = process.env.WEEKDAYS_ONLY === 'true';
 
   const currentLocalHour = getLocalHour('Europe/Amsterdam');
-  const within = isWithinOperatingHours(currentLocalHour, startHour, endHour);
-  logger.info('Operating hours checked', { clusterArn, currentHour: currentLocalHour, startHour, endHour, within });
+  const weekend = isWeekend('Europe/Amsterdam');
+  const within = isWithinOperatingHours(currentLocalHour, startHour, endHour) && !(weekdaysOnly && weekend);
+  logger.info('Operating hours checked', { clusterArn, currentHour: currentLocalHour, startHour, endHour, weekdaysOnly, weekend, within });
 
   if (within) {
     await startServices(clusterArn, tableName);
@@ -123,4 +125,9 @@ export function getLocalHour(timezone: string): number {
   const hour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', hour12: false }).format(new Date()), 10);
   // 'en-US' with hour12:false returns 24 for midnight
   return hour === 24 ? 0 : hour;
+}
+
+export function isWeekend(timezone: string): boolean {
+  const weekday = new Intl.DateTimeFormat('en-US', { timeZone: timezone, weekday: 'short' }).format(new Date());
+  return weekday === 'Sat' || weekday === 'Sun';
 }

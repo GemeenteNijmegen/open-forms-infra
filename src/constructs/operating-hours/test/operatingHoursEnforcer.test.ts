@@ -1,7 +1,7 @@
 import { DeleteItemCommand, DynamoDBClient, PutItemCommand, QueryCommand } from '@aws-sdk/client-dynamodb';
 import { DescribeServicesCommand, ECSClient, ListServicesCommand, UpdateServiceCommand } from '@aws-sdk/client-ecs';
 import { mockClient } from 'aws-sdk-client-mock';
-import { getLocalHour, handler, isWithinOperatingHours } from '../operatingHoursEnforcer.lambda';
+import { getLocalHour, handler, isWeekend, isWithinOperatingHours } from '../operatingHoursEnforcer.lambda';
 
 const ecsMock = mockClient(ECSClient);
 const dynamoMock = mockClient(DynamoDBClient);
@@ -17,6 +17,7 @@ beforeEach(() => {
   process.env.TABLE_NAME = TABLE_NAME;
   process.env.START_HOUR = '8';
   process.env.END_HOUR = '18';
+  delete process.env.WEEKDAYS_ONLY;
 });
 
 afterEach(() => {
@@ -257,5 +258,49 @@ describe('handler: start path', () => {
 
     expect(ecsMock.commandCalls(UpdateServiceCommand)).toHaveLength(2);
     expect(dynamoMock.commandCalls(DeleteItemCommand)).toHaveLength(2);
+  });
+});
+
+describe('weekend', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('counts Friday 23:30 UTC as Saturday in Amsterdam', () => {
+    jest.setSystemTime(new Date('2024-01-12T23:30:00Z'));
+    expect(isWeekend('Europe/Amsterdam')).toBe(true);
+  });
+
+  it('does not count Monday as weekend', () => {
+    jest.setSystemTime(new Date('2024-01-15T09:00:00Z'));
+    expect(isWeekend('Europe/Amsterdam')).toBe(false);
+  });
+
+  it('stops the services on Saturday during operating hours with weekdaysOnly', async () => {
+    jest.setSystemTime(new Date('2024-01-13T09:00:00Z')); // Saturday 10:00 Amsterdam
+    process.env.WEEKDAYS_ONLY = 'true';
+    dynamoMock.on(QueryCommand).resolves({ Items: [] });
+    ecsMock.on(ListServicesCommand).resolves({ serviceArns: [SERVICE_ARN] });
+    ecsMock.on(DescribeServicesCommand).resolves({ services: [{ serviceArn: SERVICE_ARN, desiredCount: 1 }] });
+
+    await handler();
+
+    const updates = ecsMock.commandCalls(UpdateServiceCommand);
+    expect(updates).toHaveLength(1);
+    expect(updates[0].args[0].input.desiredCount).toBe(0);
+  });
+
+  it('keeps the services running on Saturday during operating hours without weekdaysOnly', async () => {
+    jest.setSystemTime(new Date('2024-01-13T09:00:00Z')); // Saturday 10:00 Amsterdam
+    dynamoMock.on(QueryCommand).resolves({ Items: [] });
+
+    await handler();
+
+    expect(ecsMock.commandCalls(ListServicesCommand)).toHaveLength(0);
+    expect(ecsMock.commandCalls(UpdateServiceCommand)).toHaveLength(0);
   });
 });

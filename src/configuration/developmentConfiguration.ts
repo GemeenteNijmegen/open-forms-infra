@@ -11,6 +11,7 @@ export const developmentConfiguration: Configuration = {
   containerOperationalHours: {
     startHour: 8,
     endHour: 19,
+    weekdaysOnly: true,
   },
   openFormsServices: [
     {
