@@ -8,6 +8,10 @@ export const developmentConfiguration: Configuration = {
   environmentName: 'development',
   buildEnvironment: Statics.gnBuildEnvironment,
   deploymentEnvironment: Statics.gnOpenFormsDev,
+  containerOperationalHours: {
+    startHour: 8,
+    endHour: 19,
+  },
   openFormsServices: [
     {
       id: 'stable',

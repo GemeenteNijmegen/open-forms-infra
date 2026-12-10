@@ -1,4 +1,5 @@
 import { Environment } from 'aws-cdk-lib';
+import { OperatingHours } from '../constructs/operating-hours/OperatingHourEnforcer';
 
 export interface Configurable {
   configuration: Configuration;
@@ -32,6 +33,12 @@ export interface Configuration {
    * @default 35
    */
   databaseSnapshotRetentionDays?: number;
+
+  /**
+   * Stop all services on the container platform outside these hours and start them again inside, to save costs. See the README in src/constructs/operating-hours.
+   * @default - always running
+   */
+  containerOperationalHours?: OperatingHours;
 
   /**
    * Open Forms services on the shared platform. The id is also used for the database, secrets and subdomain.

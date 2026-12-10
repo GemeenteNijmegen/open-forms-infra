@@ -45,6 +45,7 @@
     "node_modules/",
     "*.generated.ts",
     "coverage",
+    "src/constructs/operating-hours/operatingHoursEnforcer-function.ts",
     "src/custom-resources/additional-database/databaseCustomResource-function.ts",
     "src/custom-resources/security-group-by-name/securityGroupByName-function.ts",
     "!.projenrc.ts",
@@ -160,6 +161,7 @@
         "devDependencies": [
           "**/test/**",
           "**/build-tools/**",
+          "src/constructs/operating-hours/operatingHoursEnforcer.lambda.ts",
           "src/custom-resources/additional-database/databaseCustomResource.lambda.ts",
           "src/custom-resources/security-group-by-name/securityGroupByName.lambda.ts",
           ".projenrc.ts",

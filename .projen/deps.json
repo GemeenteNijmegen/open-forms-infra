@@ -31,6 +31,10 @@
       "type": "build"
     },
     {
+      "name": "aws-sdk-client-mock",
+      "type": "build"
+    },
+    {
       "name": "commit-and-tag-version",
       "version": "^13",
       "type": "build"
@@ -85,7 +89,15 @@
       "type": "runtime"
     },
     {
+      "name": "@aws-sdk/client-dynamodb",
+      "type": "runtime"
+    },
+    {
       "name": "@aws-sdk/client-ec2",
+      "type": "runtime"
+    },
+    {
+      "name": "@aws-sdk/client-ecs",
       "type": "runtime"
     },
     {
